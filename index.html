@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QuickClick</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* MODERN HOME MENU */
+#homeScreen {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 70px 50px;
+    border-radius: 30px;
+    width: 800px;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+#homeScreen::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    z-index: -1;
+}
+
+#homeScreen h1 {
+    font-size: 72px;
+    margin-bottom: 50px;
+    color: white;
+    text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    letter-spacing: 2px;
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+}
+
+#homeScreen h1::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 25%;
+    width: 50%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    border-radius: 2px;
+}
+
+.mode-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: center;
+    margin: 50px 0 40px;
+}
+
+.mode-btn {
+    width: 90%;
+    padding: 28px;
+    font-size: 32px;
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    color: white;
+    font-weight: 700;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 1px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    z-index: 1;
+}
+
+.mode-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.7s ease;
+    z-index: -1;
+}
+
+.mode-btn:hover::before {
+    left: 100%;
+}
+
+.mode-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+#originalModeBtn {
+    background: linear-gradient(135deg, #1d3557 0%, #457b9d 100%);
+}
+
+#originalModeBtn:hover {
+    background: linear-gradient(135deg, #457b9d 0%, #1d3557 100%);
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+#zenModeBtn {
+    background: linear-gradient(135deg, #2a9d8f 0%, #38b2a0 100%);
+}
+
+#zenModeBtn:hover {
+    background: linear-gradient(135deg, #38b2a0 0%, #2a9d8f 100%);
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+#homeScreen .code-hint {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 40px;
+    font-style: italic;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 12px 24px;
+    border-radius: 10px;
+    display: inline-block;
+    backdrop-filter: blur(10px);
+}
+
+/* ENHANCED ZEN MODE STYLES */
+#zenScreen {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+    overflow: hidden;
+}
+
+.zen-square {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #ff2a2a 0%, #ff6b6b 100%);
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 0 30px #ff0000, 0 0 60px rgba(255, 0, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+.zen-square:hover {
+    transform: scale(1.15) rotate(5deg);
+    box-shadow: 0 0 40px #ff0000, 0 0 80px rgba(255, 0, 0, 0.6), inset 0 0 30px rgba(255, 255, 255, 0.4);
+}
+
+.zen-square:active {
+    transform: scale(0.9);
+    box-shadow: 0 0 20px #ff0000, 0 0 40px rgba(255, 0, 0, 0.3), inset 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.zen-square.pulse {
+    animation: zenPulse 0.5s ease-out;
+}
+
+@keyframes zenPulse {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* UPDATED ZEN MODE MENU BUTTON - MATCHES BACKGROUND */
+#zenExitBtn {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    padding: 16px 32px;
+    font-size: 20px;
+    background: rgba(42, 157, 143, 0.2);
+    color: rgba(255, 255, 255, 0.9);
+    border: 2px solid rgba(42, 157, 143, 0.4);
+    border-radius: 12px;
+    cursor: pointer;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+#zenExitBtn:hover {
+    background: rgba(42, 157, 143, 0.4);
+    color: white;
+    border-color: rgba(42, 157, 143, 0.7);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+#zenLives {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    font-size: 42px;
+    color: #ff2a2a;
+    font-weight: bold;
+    z-index: 1000;
+    text-shadow: 0 0 20px rgba(255, 0, 0, 0.8), 0 0 40px rgba(255, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.7);
+    padding: 15px 25px;
+    border-radius: 15px;
+    border: 2px solid rgba(255, 42, 42, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+#zenScore {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    font-size: 42px;
+    color: #2a9d8f;
+    font-weight: bold;
+    z-index: 1000;
+    text-shadow: 0 0 20px rgba(42, 157, 143, 0.8), 0 0 40px rgba(42, 157, 143, 0.4);
+    background: rgba(0, 0, 0, 0.7);
+    padding: 15px 25px;
+    border-radius: 15px;
+    border: 2px solid rgba(42, 157, 143, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+/* Zen Background Particles */
+.zen-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Zen Win Screen - Enhanced */
+#zenWinScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1d3557 0%, #2a9d8f 50%, #1a1a2e 100%);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    color: white;
+    text-align: center;
+    padding: 40px;
+}
+
+.zen-win-content {
+    background: rgba(0, 0, 0, 0.85);
+    padding: 70px 80px;
+    border-radius: 25px;
+    max-width: 900px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 50px rgba(42, 157, 143, 0.2);
+    border: 3px solid rgba(42, 157, 143, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.zen-win-content h1 {
+    font-size: 56px;
+    color: #2a9d8f;
+    margin-bottom: 40px;
+    text-shadow: 0 0 20px rgba(42, 157, 143, 0.8);
+}
+
+.zen-win-content p {
+    font-size: 26px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    color: #f0f0f0;
+}
+
+.zen-code {
+    background: linear-gradient(135deg, #333 0%, #555 100%);
+    padding: 20px 40px;
+    border-radius: 15px;
+    font-size: 36px;
+    font-family: 'Courier New', monospace;
+    color: #ffd166;
+    margin: 40px 0;
+    display: inline-block;
+    border: 3px solid rgba(255, 209, 102, 0.3);
+    box-shadow: 0 0 30px rgba(255, 209, 102, 0.3);
+    animation: codeGlow 2s infinite alternate;
+}
+
+@keyframes codeGlow {
+    0% { box-shadow: 0 0 20px rgba(255, 209, 102, 0.3); }
+    100% { box-shadow: 0 0 40px rgba(255, 209, 102, 0.6); }
+}
+
+.zen-win-btn {
+    padding: 22px 45px;
+    font-size: 26px;
+    background: rgba(42, 157, 143, 0.3);
+    color: white;
+    border: 2px solid rgba(42, 157, 143, 0.5);
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 40px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+.zen-win-btn:hover {
+    background: rgba(42, 157, 143, 0.5);
+    border-color: rgba(42, 157, 143, 0.8);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+/* ORIGINAL GAME SCREENS - UNCHANGED */
+.screen {
+    background: #ffffff;
+    padding: 40px 30px;
+    border-radius: 16px;
+    width: 600px;
+    text-align: center;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    display: none;
+}
+
+#gameScreen, #levelScreen, #endGameScreen {
+    display: none;
+}
+
+#gameArea {
+    width: 500px;
+    height: 300px;
+    margin: 20px auto;
+    border-radius: 12px;
+    border: 2px solid #ccc;
+    background: #fafafa;
+    position: relative;
+    overflow: hidden;
+}
+
+/* BOSS EFFECTS */
+.boss-bg-flash { animation: bossFlash 0.15s infinite; }
+@keyframes bossFlash {
+    0% { background-color: #000; }
+    50% { background-color: #fff; }
+    100% { background-color: #000; }
+}
+
+.boss-circle {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: red;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 5;
+    animation: pulse 0.6s forwards;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* GOD MODE EFFECTS */
+#heavenlyLight {
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 500px;
+    background: linear-gradient(to bottom, rgba(255, 255, 150, 0.4), transparent);
+    pointer-events: none;
+    z-index: 1;
+    display: none;
+    filter: blur(20px);
+}
+
+.halo {
+    position: absolute;
+    border-radius: 50%;
+    border: 4px solid gold;
+    box-shadow: 0 0 20px gold;
+    pointer-events: none;
+    display: none;
+    z-index: 9;
+    animation: rotateHalo 4s linear infinite;
+}
+
+@keyframes rotateHalo {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* DRUNK MODE */
+@keyframes insaneDrunk {
+    0% { transform: rotate(0deg) scale(1) skew(0deg); filter: hue-rotate(0deg); }
+    25% { transform: rotate(10deg) scale(1.2) skew(5deg); filter: hue-rotate(90deg); }
+    50% { transform: rotate(-10deg) scale(0.8) skew(-5deg); filter: hue-rotate(180deg); }
+    75% { transform: rotate(5deg) scale(1.1) skew(2deg); filter: hue-rotate(270deg); }
+    100% { transform: rotate(0deg) scale(1) skew(0deg); filter: hue-rotate(360deg); }
+}
+.drunk-active { animation: insaneDrunk 2s infinite linear; }
+
+.target {
+    width: 50px;
+    height: 50px;
+    position: absolute;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.decoy { background: #00aaff; }
+.decoy.boss { animation: shake 0.2s infinite; }
+
+@keyframes shake {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(2px,2px); }
+    50% { transform: translate(-2px,2px); }
+    75% { transform: translate(2px,-2px); }
+    100% { transform: translate(-2px,-2px); }
+}
+
+#box { background: #ff2a2a; z-index: 10; }
+
+button {
+    font-size: 18px;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #1d3557;
+    color: white;
+}
+
+.info {
+    font-size: 20px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-around;
+    font-weight: bold;
+}
+
+#starsDisplay { margin-top: 10px; font-size: 24px; color: gold; }
+
+/* GORILLA TAKEDOWN */
+#gorillaLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+.gorilla-sprite { font-size: 150px; animation: smash 0.5s infinite; }
+.takedown-text { font-size: 80px; color: red; font-weight: 900; text-shadow: 4px 4px black; }
+.screen-smash { animation: shake 0.1s infinite !important; }
+
+/* ADMIN HUD */
+#adminHUD {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: rgba(29, 53, 87, 0.95);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    display: none;
+    z-index: 3000;
+    font-size: 13px;
+    width: 200px;
+}
+.admin-btn { background: #457b9d; padding: 4px 8px; font-size: 11px; margin: 2px; border: none; color: white; border-radius: 4px; cursor: pointer; width: 100%; display: block;}
+.funny-btn { background: #8338ec !important; font-weight: bold; }
+.gorilla-btn { background: #38b000 !important; font-weight: bold; }
+.freeze-btn { background: #00b4d8 !important; font-weight: bold; }
+
+#adminToggleLink {
+    display: block;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #aaa;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MODERN HOME MENU -->
+<div id="homeScreen">
+    <h1>QuickClick</h1>
+    <div class="mode-buttons">
+        <button class="mode-btn" id="originalModeBtn" onclick="startOriginalMode()">ORIGINAL MODE</button>
+        <button class="mode-btn" id="zenModeBtn" onclick="startZenMode()">ZEN MODE</button>
+    </div>
+    <p class="code-hint">Discover hidden features in Original Mode</p>
+</div>
+
+<!-- ENHANCED ZEN MODE SCREEN -->
+<div id="zenScreen">
+    <div id="zenScore">Points: 0</div>
+    <div id="zenLives">Lives: 3</div>
+    <button id="zenExitBtn" onclick="exitZenMode()">← Return to Menu</button>
+</div>
+
+<!-- ENHANCED ZEN WIN SCREEN -->
+<div id="zenWinScreen">
+    <div class="zen-win-content">
+        <h1>🧘 MASTER OF ZEN 🧘</h1>
+        <p>Congratulations! You have achieved perfect focus and tranquility.</p>
+        <p>Your mind is now clear and your reflexes are sharp.</p>
+        <div class="zen-code">Admin Code: 6769</div>
+        <p>Return to the original QuickClick and enter this code for special features!</p>
+        <button class="zen-win-btn" onclick="returnToHomeFromZenWin()">Return to Home</button>
+    </div>
+</div>
+
+<!-- ORIGINAL GAME ELEMENTS (UNCHANGED) -->
+<div id="gorillaLayer">
+    <div class="gorilla-sprite">🦍</div>
+    <div class="takedown-text">TAKEDOWN</div>
+</div>
+
+<div id="adminHUD">
+    <strong>ADMIN CONSOLE</strong><br><hr>
+    Points: <input type="number" id="injectVal" class="admin-input" style="width:40px" value="50">
+    <button class="admin-btn" onclick="addPoints()">Add Points</button>
+    <div style="display:flex;">
+        <button class="admin-btn" onclick="modifyDecoys(1)">+ Decoy</button>
+        <button class="admin-btn" onclick="modifyDecoys(-1)">- Decoy</button>
+    </div>
+    <hr>
+    <button class="admin-btn" id="godBtn" onclick="toggleGodMode()">God Mode: OFF</button>
+    <button class="admin-btn freeze-btn" id="freezeBtn" onclick="toggleFreeze()">Freeze Time: OFF</button>
+    <button class="admin-btn funny-btn" onclick="toggleDrunkMode()">🥴 INSANE DRUNK</button>
+    <button class="admin-btn gorilla-btn" onclick="summonGorilla()">🦍 GORILLA TAKEDOWN</button>
+</div>
+
+<!-- ORIGINAL GAME SCREENS (UNCHANGED) -->
+<div class="screen" id="startScreen">
+    <button class="return-menu-btn" onclick="returnToHome()">← Menu</button>
+    <h1>QuickClick</h1>
+    <p>Click the <b style="color:#ff2a2a">red</b> box.<br>Avoid the <b style="color:#00aaff">blue</b> distractions.<br>Every 50 points = 1 star.</p>
+    <p>High Score: <span id="highScoreText">0</span></p>
+    <div id="starsDisplay">☆☆☆☆☆</div>
+    <button onclick="startGame()">Start Game</button>
+    <a id="adminToggleLink" onclick="unlockAdmin()">Admin Access</a>
+</div>
+
+<div class="screen" id="levelScreen">
+    <button class="return-menu-btn" onclick="returnToHome()">← Menu</button>
+    <h2 id="nextLevelTitle">Next Level</h2>
+    <p id="levelMessage">Catch your breath!</p>
+    <button onclick="continueGame()">I'm Ready</button>
+</div>
+
+<div class="screen" id="gameScreen">
+    <button class="return-menu-btn" onclick="returnToHome()">← Menu</button>
+    <h2 id="levelTitle">Level 1</h2>
+    <div id="gameArea">
+        <div id="heavenlyLight"></div>
+        <div id="halo" class="halo"></div>
+        <div id="box" class="target"></div>
+    </div>
+    <div class="info">
+        <span>Score: <span id="score">0</span></span>
+        <span>Time: <span id="time">30</span></span>
+    </div>
+</div>
+
+<div class="screen" id="endGameScreen">
+    <button class="return-menu-btn" onclick="returnToHome()">← Menu</button>
+    <h1>🏆 You Beat QuickClick! 🏆</h1>
+    <p style="font-size:22px; line-height: 1.5;">
+        Congratulations! You have successfully collected all 5 stars and conquered the final boss challenge. 
+        Your reflexes are unmatched!
+    </p>
+    <button onclick="resetEverything()">Restart QuickClick</button>
+</div>
+
+<div id="bossWarning" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); color:red; display:none; justify-content:center; align-items:center; z-index:999; font-size:60px; font-weight:bold; text-align:center; flex-direction:column;">
+    BOSS LEVEL<br>
+    <span style="font-size:24px;">⚠ FLASHING LIGHTS WARNING ⚠</span>
+</div>
+
+<script>
+// ==================== ZEN MODE VARIABLES ====================
+let zenScore = 0;
+let zenLives = 3;
+let zenSpawnInterval;
+let zenSquares = [];
+let zenParticles = [];
+
+// ==================== ORIGINAL GAME VARIABLES ====================
+let level = 0, score = 0, stars = Number(localStorage.getItem("stars")) || 0;
+let cumulative = Number(localStorage.getItem("cumulative")) || 0;
+let highScore = Number(localStorage.getItem("highScore")) || 0;
+let timer, mover, circleInterval, decoys = [];
+let godMode = false, isDrunk = false, isGorillaTime = false, timeFrozen = false;
+let timeLeft = 0;
+
+const levels = [
+    { time: 30, decoys: 3, speed: 1000 },
+    { time: 25, decoys: 5, speed: 900 },
+    { time: 20, decoys: 6, speed: 700 },
+    { time: 15, decoys: 8, speed: 500, boss: true }
+];
+
+// ==================== HOME MENU FUNCTIONS ====================
+function startOriginalMode() {
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("startScreen").style.display = "block";
+    document.getElementById("highScoreText").textContent = highScore;
+    updateStarDisplay();
+}
+
+function startZenMode() {
+    // AUTOMATICALLY DISENGAGE ADMIN PANEL
+    document.getElementById("adminHUD").style.display = "none";
+    
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("zenScreen").style.display = "block";
+    
+    // Reset zen mode variables
+    zenScore = 0;
+    zenLives = 3;
+    zenSquares.forEach(sq => sq.remove());
+    zenSquares = [];
+    
+    // Update displays
+    document.getElementById("zenScore").textContent = "Points: 0";
+    document.getElementById("zenLives").textContent = "Lives: 3";
+    
+    // Start spawning squares with enhanced effect
+    spawnZenSquare();
+    zenSpawnInterval = setInterval(spawnZenSquare, 3000);
+    
+    // Create background particles
+    createZenParticles();
+    
+    // Set up miss detection
+    document.getElementById("zenScreen").onclick = handleZenMiss;
+}
+
+function exitZenMode() {
+    clearInterval(zenSpawnInterval);
+    zenSquares.forEach(sq => sq.remove());
+    zenSquares = [];
+    zenParticles.forEach(p => p.remove());
+    zenParticles = [];
+    document.getElementById("zenScreen").style.display = "none";
+    document.getElementById("zenScreen").onclick = null;
+    document.getElementById("homeScreen").style.display = "block";
+}
+
+// ==================== RETURN TO MENU FUNCTION ====================
+function returnToHome() {
+    // Clean up any active game
+    clearInterval(timer);
+    clearInterval(mover);
+    clearInterval(circleInterval);
+    
+    // Hide all game screens
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.style.display = 'none';
+    });
+    
+    // Hide other screens
+    document.getElementById("zenScreen").style.display = "none";
+    document.getElementById("zenWinScreen").style.display = "none";
+    document.getElementById("bossWarning").style.display = "none";
+    
+    // Stop any animations
+    document.getElementById("gameArea").classList.remove("boss-bg-flash");
+    document.getElementById("gameArea").classList.remove("drunk-active");
+    
+    // Show home screen
+    document.getElementById("homeScreen").style.display = "block";
+}
+
+// ==================== ENHANCED ZEN MODE FUNCTIONS ====================
+function spawnZenSquare() {
+    const square = document.createElement("div");
+    square.className = "zen-square";
+    
+    // Random position (keep within viewport)
+    const maxX = window.innerWidth - 120;
+    const maxY = window.innerHeight - 120;
+    square.style.left = Math.random() * maxX + "px";
+    square.style.top = Math.random() * maxY + "px";
+    
+    // Add pulse animation on spawn
+    setTimeout(() => square.classList.add("pulse"), 10);
+    
+    // Click handler
+    square.onclick = function(e) {
+        e.stopPropagation();
+        zenScore++;
+        document.getElementById("zenScore").textContent = "Points: " + zenScore;
+        
+        // Enhanced click effect
+        this.style.transform = "scale(0) rotate(45deg)";
+        this.style.opacity = "0";
+        
+        // Create click particles
+        createClickParticles(parseInt(this.style.left) + 50, parseInt(this.style.top) + 50);
+        
+        setTimeout(() => {
+            if (this.parentNode) {
+                this.remove();
+                zenSquares = zenSquares.filter(sq => sq !== this);
+            }
+        }, 300);
+        
+        // Check for win
+        if (zenScore >= 100) {
+            winZenMode();
+        }
+    };
+    
+    // Add to screen and array
+    document.getElementById("zenScreen").appendChild(square);
+    zenSquares.push(square);
+    
+    // Auto-remove after 2.9 seconds with fade effect
+    setTimeout(() => {
+        if (square.parentNode) {
+            square.style.transition = "all 0.5s ease";
+            square.style.opacity = "0";
+            square.style.transform = "scale(0.5)";
+            setTimeout(() => {
+                if (square.parentNode) {
+                    square.remove();
+                    zenSquares = zenSquares.filter(sq => sq !== square);
+                    handleZenMiss();
+                }
+            }, 500);
+        }
+    }, 2900);
+}
+
+function createZenParticles() {
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement("div");
+        particle.className = "zen-particle";
+        particle.style.left = Math.random() * 100 + "vw";
+        particle.style.top = Math.random() * 100 + "vh";
+        particle.style.animation = `float ${3 + Math.random() * 5}s infinite ease-in-out ${Math.random() * 2}s`;
+        document.getElementById("zenScreen").appendChild(particle);
+        zenParticles.push(particle);
+        
+        // Add floating animation
+        particle.style.animation = `float ${3 + Math.random() * 5}s infinite ease-in-out ${Math.random() * 2}s`;
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0%, 100% { transform: translate(0, 0); opacity: 0.3; }
+                25% { transform: translate(${Math.random() * 20 - 10}px, ${Math.random() * 20 - 10}px); }
+                50% { transform: translate(${Math.random() * 30 - 15}px, ${Math.random() * 30 - 15}px); opacity: 0.1; }
+                75% { transform: translate(${Math.random() * 20 - 10}px, ${Math.random() * 20 - 10}px); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+}
+
+function createClickParticles(x, y) {
+    for (let i = 0; i < 8; i++) {
+        const particle = document.createElement("div");
+        particle.style.position = "absolute";
+        particle.style.width = "6px";
+        particle.style.height = "6px";
+        particle.style.background = "#ff2a2a";
+        particle.style.borderRadius = "50%";
+        particle.style.left = x + "px";
+        particle.style.top = y + "px";
+        particle.style.pointerEvents = "none";
+        particle.style.zIndex = "5";
+        particle.style.boxShadow = "0 0 10px #ff0000";
+        
+        document.getElementById("zenScreen").appendChild(particle);
+        
+        // Animate particle
+        const angle = (i / 8) * Math.PI * 2;
+        const speed = 2 + Math.random() * 3;
+        const dx = Math.cos(angle) * speed;
+        const dy = Math.sin(angle) * speed;
+        
+        let posX = x;
+        let posY = y;
+        const animate = () => {
+            posX += dx;
+            posY += dy;
+            particle.style.left = posX + "px";
+            particle.style.top = posY + "px";
+            particle.style.opacity = parseFloat(particle.style.opacity || 1) - 0.05;
+            
+            if (parseFloat(particle.style.opacity || 1) > 0) {
+                requestAnimationFrame(animate);
+            } else {
+                particle.remove();
+            }
+        };
+        animate();
+    }
+}
+
+function handleZenMiss() {
+    zenLives--;
+    document.getElementById("zenLives").textContent = "Lives: " + zenLives;
+    
+    // Visual feedback for miss
+    document.getElementById("zenScreen").style.backgroundColor = "#ff0000";
+    setTimeout(() => {
+        document.getElementById("zenScreen").style.backgroundColor = "";
+    }, 100);
+    
+    // Check for game over
+    if (zenLives <= 0) {
+        document.getElementById("zenLives").textContent = "Lives: 0";
+        setTimeout(() => {
+            alert("Zen Mode Failed! Return to practice.");
+            exitZenMode();
+        }, 500);
+    }
+}
+
+function winZenMode() {
+    clearInterval(zenSpawnInterval);
+    zenSquares.forEach(sq => sq.remove());
+    zenSquares = [];
+    zenParticles.forEach(p => p.remove());
+    zenParticles = [];
+    
+    document.getElementById("zenScreen").style.display = "none";
+    document.getElementById("zenWinScreen").style.display = "flex";
+}
+
+function returnToHomeFromZenWin() {
+    document.getElementById("zenWinScreen").style.display = "none";
+    document.getElementById("homeScreen").style.display = "block";
+}
+
+// ==================== ORIGINAL GAME FUNCTIONS (UNCHANGED) ====================
+function unlockAdmin() {
+    if (prompt("Enter Admin Code:") === "6769") {
+        document.getElementById("adminHUD").style.display = "block";
+        document.getElementById("adminToggleLink").style.display = "none";
+    }
+}
+
+function updateStarDisplay() {
+    document.getElementById("starsDisplay").textContent = "⭐".repeat(stars) + "☆".repeat(5 - stars);
+}
+
+function addPoints() {
+    let val = parseInt(document.getElementById("injectVal").value) || 0;
+    score += val;
+    document.getElementById("score").textContent = score;
+    if (document.getElementById("startScreen").style.display === "block") {
+        cumulative += val;
+        processStars();
+    }
+}
+
+function toggleFreeze() {
+    timeFrozen = !timeFrozen;
+    document.getElementById("freezeBtn").textContent = "Freeze Time: " + (timeFrozen ? "ON" : "OFF");
+}
+
+function toggleDrunkMode() {
+    isDrunk = !isDrunk;
+    document.getElementById("gameArea").classList.toggle("drunk-active", isDrunk);
+}
+
+function toggleGodMode() {
+    godMode = !godMode;
+    const btn = document.getElementById("godBtn");
+    const box = document.getElementById("box");
+    const halo = document.getElementById("halo");
+    const light = document.getElementById("heavenlyLight");
+    
+    btn.textContent = "God Mode: " + (godMode ? "ON" : "OFF");
+    box.style.width = godMode ? "100px" : "50px";
+    box.style.height = godMode ? "100px" : "50px";
+    halo.style.display = godMode ? "block" : "none";
+    light.style.display = godMode ? "block" : "none";
+    
+    if(godMode) {
+        halo.style.width = "120px";
+        halo.style.height = "120px";
+        updateHaloPosition();
+    }
+}
+
+function updateHaloPosition() {
+    if(!godMode) return;
+    const box = document.getElementById("box");
+    const halo = document.getElementById("halo");
+    halo.style.left = (parseInt(box.style.left) - 10) + "px";
+    halo.style.top = (parseInt(box.style.top) - 10) + "px";
+}
+
+function summonGorilla() {
+    if (isGorillaTime) return;
+    isGorillaTime = true;
+    const layer = document.getElementById("gorillaLayer");
+    const activeScreen = Array.from(document.querySelectorAll('.screen')).find(s => s.style.display === "block") || document.getElementById("gameScreen");
+    layer.style.display = "flex";
+    activeScreen.classList.add("screen-smash");
+    setTimeout(() => {
+        layer.style.display = "none";
+        activeScreen.classList.remove("screen-smash");
+        isGorillaTime = false;
+    }, 3000);
+}
+
+function modifyDecoys(n) {
+    if (n > 0) createOneDecoy();
+    else if (decoys.length > 0) decoys.pop().remove();
+}
+
+function createOneDecoy() {
+    const d = document.createElement("div");
+    d.className = "target decoy" + (levels[level].boss ? " boss" : "");
+    d.onclick = (e) => { 
+        e.stopPropagation(); 
+        if (!godMode) {
+            score = Math.max(0, score - 2); 
+            document.getElementById("score").textContent = score; 
+        }
+        move(d); 
+    };
+    document.getElementById("gameArea").appendChild(d);
+    move(d);
+    decoys.push(d);
+}
+
+function createBossCircle() {
+    const circle = document.createElement("div");
+    circle.className = "boss-circle";
+    circle.style.left = Math.random() * 470 + "px";
+    circle.style.top = Math.random() * 270 + "px";
+    document.getElementById("gameArea").appendChild(circle);
+    setTimeout(() => circle.remove(), 600);
+}
+
+function move(el) {
+    const size = el.id === "box" && godMode ? 100 : 50;
+    el.style.left = Math.random() * (500 - size) + "px";
+    el.style.top = Math.random() * (300 - size) + "px";
+    if(el.id === "box") updateHaloPosition();
+}
+
+function startGame() {
+    document.getElementById("startScreen").style.display = "none";
+    showLevel();
+}
+
+function showLevel() {
+    const cfg = levels[level];
+    if (cfg.boss) {
+        document.getElementById("bossWarning").style.display = "flex";
+        setTimeout(() => { 
+            document.getElementById("bossWarning").style.display = "none"; 
+            document.getElementById("gameArea").classList.add("boss-bg-flash");
+            circleInterval = setInterval(() => { if(!isGorillaTime) createBossCircle(); }, 300);
+            runLevel(cfg); 
+        }, 3500);
+    } else {
+        document.getElementById("gameArea").classList.remove("boss-bg-flash");
+        runLevel(cfg);
+    }
+}
+
+function runLevel(cfg) {
+    document.getElementById("gameScreen").style.display = "block";
+    document.getElementById("levelTitle").textContent = cfg.boss ? "BOSS LEVEL" : "Level " + (level + 1);
+    timeLeft = cfg.time;
+    document.getElementById("time").textContent = timeLeft;
+    decoys.forEach(d => d.remove()); decoys = [];
+    for(let i=0; i<cfg.decoys; i++) createOneDecoy();
+    move(document.getElementById("box"));
+
+    mover = setInterval(() => { if(!isGorillaTime) { move(document.getElementById("box")); decoys.forEach(move); } }, cfg.speed);
+    timer = setInterval(() => {
+        if(!isGorillaTime && !timeFrozen) {
+            timeLeft--;
+            document.getElementById("time").textContent = timeLeft;
+            if (timeLeft <= 0) endLevel();
+        }
+    }, 1000);
+}
+
+function endLevel() {
+    clearInterval(timer); clearInterval(mover); clearInterval(circleInterval);
+    document.getElementById("gameArea").classList.remove("boss-bg-flash");
+    document.getElementById("gameArea").style.background = "#fafafa";
+    document.querySelectorAll('.boss-circle').forEach(c => c.remove());
+    level++;
+    if (level >= levels.length) {
+        cumulative += score;
+        processStars();
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem("highScore", highScore);
+            document.getElementById("highScoreText").textContent = highScore;
+        }
+        document.getElementById("gameScreen").style.display = "none";
+        document.getElementById(stars >= 5 ? "endGameScreen" : "startScreen").style.display = "block";
+        score = 0; level = 0;
+    } else {
+        document.getElementById("gameScreen").style.display = "none";
+        document.getElementById("levelScreen").style.display = "block";
+        let msg = (level === 1) ? "Great job! Speeding up..." : (level === 2) ? "Stay focused! It's getting crowded." : "BEWARE: THE BOSS APPROACHES!";
+        document.getElementById("nextLevelTitle").textContent = (levels[level].boss ? "BOSS LEVEL" : "Level " + (level + 1));
+        document.getElementById("levelMessage").textContent = msg;
+    }
+}
+
+function continueGame() {
+    document.getElementById("levelScreen").style.display = "none";
+    showLevel();
+}
+
+function processStars() {
+    while(cumulative >= 50 && stars < 5) { cumulative -= 50; stars++; }
+    localStorage.setItem("stars", stars);
+    localStorage.setItem("cumulative", cumulative);
+    updateStarDisplay();
+}
+
+function resetEverything() {
+    localStorage.clear();
+    stars = 0; cumulative = 0; score = 0; level = 0; highScore = 0;
+    timeFrozen = false;
+    document.getElementById("freezeBtn").textContent = "Freeze Time: OFF";
+    document.getElementById("highScoreText").textContent = "0";
+    updateStarDisplay();
+    document.getElementById("endGameScreen").style.display = "none";
+    document.getElementById("startScreen").style.display = "block";
+}
+
+// Initialize
+document.getElementById("box").onclick = (e) => { 
+    e.stopPropagation(); 
+    score++; 
+    document.getElementById("score").textContent = score; 
+    move(document.getElementById("box")); 
+};
+</script>
+</body>
+</html>
